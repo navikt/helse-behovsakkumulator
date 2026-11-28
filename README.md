@@ -2,12 +2,19 @@
 
 ![Bygg og deploy](https://github.com/navikt/helse-behovsakkumulator/workflows/Bygg%20og%20deploy/badge.svg)
 
-## Beskrivelse
+Setter sammen svarene på et behov til ett komplett svar.
 
-Appen lytter på løsninger på behov og tar midlertidig vare på dem, og når den har mottatt alle (del-)svar legger den dem
-sammen i `@løsning`-feltet, legger til `@final: true` og publiserer det på rapiden.
+## Hva appen gjør
 
-Dette skjer uavhengig av om behovet er et enkeltstående behov eller består av flere delbehov.
+Et behov på rapiden kan be om flere ting samtidig, og hver del besvares av en egen app, for eksempel en av Sparkel-appene. Behovsakkumulator samler delsvarene. Når alle delene i behovet har fått et svar, publiserer den ett samlet svar der behovet er markert som ferdig. Appen som sendte behovet, lytter bare på det ferdige svaret. Dette gjelder også behov med bare én del.
+
+Delsvarene lagres midlertidig i Valkey. Mangler det fortsatt svar etter 30 minutter, gir appen opp behovet og sender en melding om at det ikke ble besvart fullstendig.
+
+## Integrasjoner
+
+- **Mottar** delsvar på behov fra rapiden, sendt av appene som løser behovene.
+- **Sender** det samlede svaret på rapiden, til appen som sendte behovet, for eksempel Spleis eller Spesialist.
+- **Sender** `behov_uten_fullstendig_løsning` på rapiden når et behov ikke er besvart innen 30 minutter. Spetakkel overvåker disse.
 
 ## Henvendelser
 
