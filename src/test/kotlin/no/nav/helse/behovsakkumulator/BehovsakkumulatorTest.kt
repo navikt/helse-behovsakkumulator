@@ -207,6 +207,23 @@ internal class BehovsakkumulatorTest {
     }
 
     @Test
+    fun `publiserer behov_uten_fullstendig_løsning for behov uten vedtaksperiodeId`() {
+        val behovId = "behov_uten_vedtaksperiode"
+        val behov = objectMapper.readTree("""{"@id": "${UUID.randomUUID()}", "@behovId": "$behovId", "@opprettet": "${LocalDateTime.now().minusMinutes(31)}", "fødselsnummer": "01019012345", "contextId": "${UUID.randomUUID()}", "hendelseId": "${UUID.randomUUID()}", "@behov": ["HentPersoninfoV2", "HentEnhet"]}""")
+        val løsning = behov.medLøsning("""{ "HentEnhet": "0301" }""")
+        rapid.sendTestMessage(behov.toString(), "01019012345")
+        rapid.sendTestMessage(løsning, "01019012345")
+        assertNotNull(repository.hent(behovId))
+
+        rapid.sendTestMessage("""{ "@event_name": "minutt" }""", "minutt")
+
+        assertEquals(1, rapid.inspektør.size)
+        assertEquals("behov_uten_fullstendig_løsning", rapid.inspektør.field(0, "@event_name").asString())
+        assertEquals(listOf("HentPersoninfoV2"), rapid.inspektør.field(0, "mangler").toList().map { it.asString() })
+        assertNull(repository.hent(behovId))
+    }
+
+    @Test
     fun `krasjer ikke om @behovId ikke finnes, dersom @id finnes`() {
         assertDoesNotThrow {
             val melding1 = objectMapper.readTree(

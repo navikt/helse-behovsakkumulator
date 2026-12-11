@@ -62,7 +62,8 @@ class MinuttRiver(
                 medMdc(
                     MdcKey.MELDING_ID to packet["@id"]?.asString(),
                     MdcKey.VEDTAKSPERIODE_ID to
-                        packet["vedtaksperiodeId"]
+                        packet
+                            .path("vedtaksperiodeId")
                             .takeUnless { it.isMissingOrNull() }
                             ?.asString(),
                 ) {
